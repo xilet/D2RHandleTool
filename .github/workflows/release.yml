@@ -1,0 +1,44 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '6.0.x'
+
+      - name: Restore
+        run: dotnet restore .\D2RHandleTool\D2RHandleTool.csproj
+
+      - name: Publish (win-x64, framework-dependent)
+        run: dotnet publish .\D2RHandleTool\D2RHandleTool.csproj -c Release -r win-x64 --self-contained false -o dist\win-x64
+
+      - name: Zip artifact
+        shell: pwsh
+        run: |
+          if (!(Test-Path dist)) { New-Item -ItemType Directory -Path dist | Out-Null }
+          Compress-Archive -Path dist/win-x64/* -DestinationPath dist/D2RHandleTool-win-x64.zip -Force
+
+      - name: Create GitHub Release and upload asset
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Release ${{ github.ref_name }}
+          tag_name: ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            dist/D2RHandleTool-win-x64.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+

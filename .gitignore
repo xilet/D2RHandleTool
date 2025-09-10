@@ -1,0 +1,24 @@
+# Build outputs
+**/bin/
+**/obj/
+
+# VS/IDE
+.vs/
+*.user
+*.suo
+*.userosscache
+*.userprefs
+
+# Logs
+*.log
+
+# Dist artifacts (keep folder, ignore contents except release zips)
+dist/*
+!dist/.gitkeep
+!dist/*.zip
+
+# OS
+Thumbs.db
+Desktop.ini
+
+
